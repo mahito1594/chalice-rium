@@ -31,9 +31,11 @@ class DungeonsController < ApplicationController
   end
 
   def create
-    @dungeon = current_user.dungeons.build(dungeon_params)
-    # add additional rites
-    @dungeon.rites = Rite.where(id: params[:dungeon][:rite_ids])
+    attributes = dungeon_params
+    # Dungeon#rite_ids is a form-only attr_accessor, so assign the association explicitly.
+    rite_ids = attributes.delete(:rite_ids)
+    @dungeon = current_user.dungeons.build(attributes)
+    @dungeon.rites = Rite.where(id: rite_ids)
 
     if @dungeon.save
       redirect_to @dungeon, notice: "聖杯ダンジョンが登録されました。" # TODO: Use I18n
