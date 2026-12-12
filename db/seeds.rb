@@ -1,12 +1,11 @@
-# Crate Rites at first unless they does not exist
-unless Rite.count == 4
-  Rite.names.each do |name, _value|
-    Rite.create!(name: name)
-  end
+# Rites are master data required in every environment (db:prepare runs this file on a fresh DB).
+# find_or_create_by! keeps it idempotent even if only some rites exist.
+Rite.names.each_key do |name|
+  Rite.find_or_create_by!(name: name)
 end
 
-# Skip if production
-unless Rails.env.production?
+# Demo data with a well-known password: development only, never on any deployed environment.
+if Rails.env.development?
 
   # Create example users
   User.create!(username: "@willem",
