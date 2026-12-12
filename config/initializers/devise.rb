@@ -272,9 +272,17 @@ Devise.setup do |config|
   # Add a new OmniAuth provider. Check the wiki for more information on setting
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
+  x_client_id = Rails.application.credentials.dig(:x, :client_id).presence || ENV["X_CLIENT_ID"]
+  x_client_secret = Rails.application.credentials.dig(:x, :client_secret).presence || ENV["X_CLIENT_SECRET"]
+  # Keep booting without them (password login still works), but say why X login will fail.
+  # Only in the server process, so db:prepare / console / runner do not repeat the error.
+  if Rails.env.production? && defined?(Rails::Server) && (x_client_id.blank? || x_client_secret.blank?)
+    Rails.logger.error("[devise] X OAuth credentials are missing (x.client_id / x.client_secret " \
+                       "or X_CLIENT_ID / X_CLIENT_SECRET); X login will fail.")
+  end
   config.omniauth :twitter2,
-                  Rails.application.credentials.dig(:x, :client_id) || ENV.fetch("X_CLIENT_ID", "placeholder"),
-                  Rails.application.credentials.dig(:x, :client_secret) || ENV.fetch("X_CLIENT_SECRET", "placeholder"),
+                  x_client_id.presence || "placeholder",
+                  x_client_secret.presence || "placeholder",
                   scope: "tweet.read users.read"
 
   # ==> Warden configuration

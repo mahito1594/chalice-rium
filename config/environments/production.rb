@@ -87,11 +87,9 @@ Rails.application.configure do
   end
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Only the canonical domain is served; chalice-rium.fly.dev is intentionally rejected.
+  config.hosts = [ "chalice.byrgenwerth.college" ]
+
+  # Fly.io health checks hit the machine directly, without the public Host header.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
