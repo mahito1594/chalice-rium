@@ -275,8 +275,8 @@ Devise.setup do |config|
   x_client_id = Rails.application.credentials.dig(:x, :client_id).presence || ENV["X_CLIENT_ID"]
   x_client_secret = Rails.application.credentials.dig(:x, :client_secret).presence || ENV["X_CLIENT_SECRET"]
   # Keep booting without them (password login still works), but say why X login will fail.
-  # SECRET_KEY_BASE_DUMMY marks the Docker assets:precompile step, which never has credentials.
-  if Rails.env.production? && ENV["SECRET_KEY_BASE_DUMMY"].blank? && (x_client_id.blank? || x_client_secret.blank?)
+  # Only in the server process, so db:prepare / console / runner do not repeat the error.
+  if Rails.env.production? && defined?(Rails::Server) && (x_client_id.blank? || x_client_secret.blank?)
     Rails.logger.error("[devise] X OAuth credentials are missing (x.client_id / x.client_secret " \
                        "or X_CLIENT_ID / X_CLIENT_SECRET); X login will fail.")
   end
