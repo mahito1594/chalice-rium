@@ -272,8 +272,8 @@ Devise.setup do |config|
   # Add a new OmniAuth provider. Check the wiki for more information on setting
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
-  x_client_id = Rails.application.credentials.dig(:x, :client_id) || ENV["X_CLIENT_ID"]
-  x_client_secret = Rails.application.credentials.dig(:x, :client_secret) || ENV["X_CLIENT_SECRET"]
+  x_client_id = Rails.application.credentials.dig(:x, :client_id).presence || ENV["X_CLIENT_ID"]
+  x_client_secret = Rails.application.credentials.dig(:x, :client_secret).presence || ENV["X_CLIENT_SECRET"]
   # Keep booting without them (password login still works), but say why X login will fail.
   # SECRET_KEY_BASE_DUMMY marks the Docker assets:precompile step, which never has credentials.
   if Rails.env.production? && ENV["SECRET_KEY_BASE_DUMMY"].blank? && (x_client_id.blank? || x_client_secret.blank?)
